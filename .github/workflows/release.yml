@@ -1,0 +1,17 @@
+name: Release zip
+# Builds approval-planner.zip with SKILL.md at the top level (Cowork's upload needs that)
+# and attaches it to each published GitHub release.
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd approval-planner && zip -r ../approval-planner.zip SKILL.md references
+      - run: gh release upload "${{ github.event.release.tag_name }}" approval-planner.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
